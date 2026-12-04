@@ -1,0 +1,115 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #111; }
+body { font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; text-align: left; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 3px solid var(--terra); outline-offset: 3px; }
+
+/* escenario fijo 1920×1080 */
+.escenario {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: 0 0; background: var(--ground); color: var(--ink);
+}
+[data-tema="noche"] .escenario { filter: brightness(.9); }
+.cargando { display: grid; place-items: center; height: 100%; font-size: 28px; font-weight: 700; color: var(--ink-muted); }
+
+/* piezas comunes */
+.tarjeta { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); min-height: 0; overflow: hidden; position: relative; }
+.espacio { flex: 1; }
+.etiqueta { display: block; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); margin-bottom: 10px; }
+.pista { font-size: 18px; font-weight: 600; color: var(--ink-muted); }
+.separado { margin-top: 14px; }
+.estrella { width: 22px; height: 22px; color: var(--star); flex: none; }
+.ramita { color: var(--leaf); pointer-events: none; }
+.enlace { color: var(--terra); font-weight: 800; font-size: 18px; min-height: 44px; }
+
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+  font-size: 26px; font-weight: 800; color: var(--on-accent); background: var(--p, var(--c-todos)); border: 3px solid var(--card);
+}
+.avatar.chico { width: 48px; height: 48px; font-size: 20px; border-width: 2px; }
+.avatar.mini { width: 40px; height: 40px; font-size: 17px; border-width: 0; }
+.avatar.grande { width: 120px; height: 120px; font-size: 52px; }
+
+.btn {
+  min-height: var(--tap); padding: 0 28px; border-radius: 999px; font-size: 22px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-2);
+}
+.btn.primario { background: var(--terra); color: var(--on-accent); }
+.btn.suave { background: var(--card-2); }
+.btn.fantasma { color: var(--ink-2); }
+.btn.redondo { width: var(--tap); padding: 0; background: var(--card); box-shadow: var(--shadow); font-size: 32px; }
+.btn.chico { min-height: 52px; padding: 0 18px; font-size: 18px; }
+.btn.ancho { width: 100%; }
+.btn .mas { font-size: 30px; line-height: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  min-height: var(--tap); padding: 0 22px; border-radius: 999px; background: var(--card-2); font-size: 21px; font-weight: 800;
+  color: var(--ink-2); display: inline-flex; align-items: center; gap: 10px; border: 3px solid transparent;
+}
+.chip[aria-pressed="true"] { background: var(--terra-soft); border-color: var(--terra); color: var(--ink); }
+.chip.dia { width: var(--tap); padding: 0; justify-content: center; }
+
+.entrada {
+  width: 100%; height: 80px; border-radius: 20px; background: var(--card-2); border: 3px solid var(--line);
+  font-size: 28px; font-weight: 700; padding: 0 22px; color: var(--ink); outline: none;
+}
+.entrada:focus { border-color: var(--terra); }
+.entrada::placeholder { color: var(--ink-muted); font-weight: 600; }
+.entrada.falsa { display: flex; align-items: center; color: var(--ink-muted); }
+textarea.entrada { height: 180px; padding: 18px 22px; resize: none; line-height: 1.35; }
+.campo { display: flex; flex-direction: column; min-width: 0; }
+.campo .pista { margin-top: 8px; }
+.fila-horas { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; color: var(--ink-muted); }
+
+/* modales */
+.velo { position: absolute; inset: 0; background: var(--scrim); z-index: 20; display: grid; place-items: center; }
+.hoja { background: var(--card); border-radius: 30px; box-shadow: var(--shadow-lg); padding: 36px 44px; display: grid; gap: 24px; max-height: 1020px; overflow: auto; }
+.hoja-editor { width: 1240px; }
+.hoja-media { width: 820px; }
+.hoja-chica { width: 640px; text-align: center; }
+.hoja-cabeza { display: flex; align-items: center; gap: 16px; }
+.hoja-cabeza h2, .hoja-titulo { font-size: 34px; font-weight: 800; flex: 1; }
+.hoja-pie { display: flex; gap: 14px; align-items: center; border-top: 2px solid var(--line); padding-top: 22px; }
+.hoja-pie .resumen { flex: 1; font-size: 20px; color: var(--ink-2); font-weight: 700; }
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+.interruptores { display: flex; gap: 36px; flex-wrap: wrap; }
+.interruptor { display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 800; color: var(--ink-2); min-height: var(--tap); }
+.interruptor i { width: 64px; height: 36px; border-radius: 99px; background: var(--line); position: relative; flex: none; }
+.interruptor i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--card); transition: transform .15s; }
+.interruptor[aria-checked="true"] i { background: var(--olive); }
+.interruptor[aria-checked="true"] i::after { transform: translateX(28px); }
+.elegir-persona { display: flex; gap: 28px; justify-content: center; }
+.boton-persona { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; padding: 20px; border-radius: 24px; background: var(--card-2); min-width: 200px; }
+
+.contador { display: flex; align-items: center; gap: 18px; }
+.contador button { width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--card-2); font-size: 32px; font-weight: 800; text-align: center; }
+.contador .v { display: flex; align-items: center; gap: 8px; font-size: 40px; font-weight: 800; min-width: 110px; justify-content: center; }
+.contador .v .estrella { width: 34px; height: 34px; }
+.nombre-icono { display: flex; gap: 14px; }
+.elegir-icono { width: 80px; height: 80px; border-radius: 20px; background: var(--card-2); font-size: 40px; display: grid; place-items: center; border: 3px dashed var(--line); flex: none; }
+.iconos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.iconos button { width: var(--tap); height: var(--tap); border-radius: 16px; background: var(--card-2); font-size: 30px; display: grid; place-items: center; border: 3px solid transparent; }
+.iconos button[aria-pressed="true"] { border-color: var(--terra); }
+.lista-musica { display: grid; gap: 10px; }
+.fila-musica { min-height: 72px; padding: 0 24px; border-radius: 18px; background: var(--card-2); font-size: 24px; font-weight: 800; }
+
+/* avisos */
+.aviso {
+  position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 40;
+  background: var(--ink); color: var(--ground); padding: 18px 30px; border-radius: 999px; font-size: 22px; font-weight: 800; box-shadow: var(--shadow-lg);
+}
+
+/* reproductor de YouTube (siempre visible mientras suena) */
+.reproductor {
+  position: absolute; z-index: 30; left: 50%; top: 50%; width: 1120px; transform: translate(-50%, -50%);
+  background: var(--card); border-radius: 26px; box-shadow: var(--shadow-lg); padding: 16px; display: grid; gap: 12px;
+}
+.reproductor iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; background: #000; }
+.reproductor.chico { left: 32px; top: auto; bottom: 32px; width: 420px; transform: none; }
+.rep-barra { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.rep-barra span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

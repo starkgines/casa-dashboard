@@ -1,0 +1,167 @@
+{
+  "casa": "Casa Ejemplo",
+  "diario": "El Diario de la Casa",
+  "moneda": "Estrellitas",
+  "personas": [
+    {
+      "nombre": "Ana",
+      "color": "terracota",
+      "nacimiento": "1990-03-14"
+    },
+    {
+      "nombre": "Beto",
+      "color": "oliva",
+      "nacimiento": "1989-08-02"
+    }
+  ],
+  "tareas": [
+    {
+      "nombre": "Lavar los cubiertos",
+      "icono": "🍽️",
+      "modo": "turnos",
+      "turno": [
+        "Ana",
+        "Beto"
+      ],
+      "dias": "1234567",
+      "momento": "noche",
+      "estrellitas": 2
+    },
+    {
+      "nombre": "Sacar la basura",
+      "icono": "🗑️",
+      "modo": "turnos",
+      "turno": [
+        "Beto",
+        "Ana"
+      ],
+      "dias": "1234567",
+      "momento": "noche",
+      "estrellitas": 1
+    },
+    {
+      "nombre": "Ordenar la cocina",
+      "icono": "🧽",
+      "modo": "ambos",
+      "dias": "1234567",
+      "momento": "tarde",
+      "estrellitas": 2
+    },
+    {
+      "nombre": "Tender la cama",
+      "icono": "🛏️",
+      "modo": "ambos",
+      "dias": "1234567",
+      "momento": "manana",
+      "estrellitas": 1
+    },
+    {
+      "nombre": "Lavar la ropa",
+      "icono": "🧺",
+      "modo": "turnos",
+      "turno": [
+        "Ana",
+        "Beto"
+      ],
+      "dias": "6",
+      "momento": "manana",
+      "estrellitas": 3
+    },
+    {
+      "nombre": "Barrer y trapear",
+      "icono": "🧹",
+      "modo": "turnos",
+      "turno": [
+        "Beto",
+        "Ana"
+      ],
+      "dias": "6",
+      "momento": "tarde",
+      "estrellitas": 4
+    },
+    {
+      "nombre": "Limpiar el baño",
+      "icono": "🛁",
+      "modo": "turnos",
+      "turno": [
+        "Ana",
+        "Beto"
+      ],
+      "dias": "7",
+      "momento": "manana",
+      "estrellitas": 5
+    },
+    {
+      "nombre": "Hacer las compras",
+      "icono": "🛒",
+      "modo": "ambos",
+      "dias": "6",
+      "momento": "cualquiera",
+      "estrellitas": 3
+    },
+    {
+      "nombre": "Regar las plantas",
+      "icono": "🪴",
+      "modo": "ambos",
+      "dias": "36",
+      "momento": "manana",
+      "estrellitas": 1
+    },
+    {
+      "nombre": "Cambiar las sábanas",
+      "icono": "🛏️",
+      "modo": "turnos",
+      "turno": [
+        "Beto",
+        "Ana"
+      ],
+      "dias": "7",
+      "momento": "tarde",
+      "estrellitas": 3
+    }
+  ],
+  "premios": [
+    {
+      "nombre": "Elegir la peli",
+      "icono": "🎬",
+      "costo": 5
+    },
+    {
+      "nombre": "Siesta sin culpa",
+      "icono": "😴",
+      "costo": 8
+    },
+    {
+      "nombre": "Desayuno en la cama",
+      "icono": "🥐",
+      "costo": 10
+    },
+    {
+      "nombre": "Masaje de 15 min",
+      "icono": "💆",
+      "costo": 12
+    },
+    {
+      "nombre": "Día libre de cocinar",
+      "icono": "🍳",
+      "costo": 15
+    },
+    {
+      "nombre": "Elegir la salida del finde",
+      "icono": "🌳",
+      "costo": 20
+    }
+  ],
+  "cumpleanios": [
+    {
+      "nombre": "la abuela",
+      "fecha": "1955-06-20"
+    }
+  ],
+  "musica": [
+    {
+      "nombre": "Música para cocinar",
+      "youtube": "https://www.youtube.com/playlist?list=REEMPLAZAR_POR_ID_DE_PLAYLIST"
+    }
+  ]
+}

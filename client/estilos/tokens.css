@@ -1,0 +1,81 @@
+/* Casa Dashboard — tokens de diseño
+   Cálido y hogareño: terracota + oliva + crema, Nunito redondeada.
+   Regla: los componentes usan solo variables de acá, nunca hex sueltos.
+   Los temas cambian color, nunca medidas. */
+
+:root {
+  --font: 'Nunito Variable', 'Nunito', 'Quicksand', system-ui, sans-serif;
+
+  --ground: #F3EADC;
+  --card: #FFFAF2;
+  --card-2: #F8EFE2;
+  --line: #E6D7C2;
+  --ink: #3A2E26;
+  --ink-2: #5E4E42;
+  --ink-muted: #7D6C5E;
+  --on-accent: #FFF8F0;
+
+  --terra: #C2643C;
+  --terra-soft: #F3D9CB;
+  --olive: #66713F;
+  --olive-soft: #E1E4C9;
+  --sand: #E9D6B5;
+  --star: #C98A1E;
+  --leaf: #8C9563;
+  --note: #F7E7B8;
+  --danger: #B3412E;
+  --scrim: rgba(58, 46, 38, .45);
+
+  --shadow: 0 1px 0 rgba(90, 60, 30, .06), 0 6px 18px rgba(90, 60, 30, .07);
+  --shadow-lg: 0 20px 60px rgba(60, 40, 20, .25);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --tap: 64px;
+
+  /* colores de persona: --p (fuerte) y --p-soft (fondo) */
+  --c-terracota: #C2643C; --c-terracota-soft: #F5DED2;
+  --c-oliva: #66713F;     --c-oliva-soft: #E3E7CD;
+  --c-mostaza: #B9851F;   --c-mostaza-soft: #F4E5C4;
+  --c-salvia: #5E8A78;    --c-salvia-soft: #DCEAE2;
+  --c-ciruela: #8A4F6B;   --c-ciruela-soft: #EEDCE4;
+  --c-cielo: #4F7A9A;     --c-cielo-soft: #DCE7EF;
+  --c-todos: #9A6B45;     --c-todos-soft: #EFE0CC;
+}
+
+[data-tema="noche"] {
+  --ground: #1E1915;
+  --card: #2A231D;
+  --card-2: #241E19;
+  --line: #3A3028;
+  --ink: #EFE3D3;
+  --ink-2: #CDBBA6;
+  --ink-muted: #A08E7B;
+  --on-accent: #FFF8F0;
+
+  --terra: #C9744E;
+  --terra-soft: #4A3026;
+  --olive: #A5AE78;
+  --olive-soft: #343826;
+  --sand: #4A3D2E;
+  --star: #E3AE4E;
+  --leaf: #6E7550;
+  --note: #4A4130;
+  --scrim: rgba(0, 0, 0, .55);
+  --shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 8px 22px rgba(0, 0, 0, .25);
+
+  --c-terracota: #DA8862; --c-terracota-soft: #45302A;
+  --c-oliva: #A5AE78;     --c-oliva-soft: #33372A;
+  --c-mostaza: #D9AE55;   --c-mostaza-soft: #433822;
+  --c-salvia: #8DB5A3;    --c-salvia-soft: #2A3832;
+  --c-ciruela: #C08AA4;   --c-ciruela-soft: #3E2C35;
+  --c-cielo: #8AB0CC;     --c-cielo-soft: #2A3540;
+  --c-todos: #C49A72;     --c-todos-soft: #3D3127;
+}
+
+.p-terracota { --p: var(--c-terracota); --p-soft: var(--c-terracota-soft); }
+.p-oliva     { --p: var(--c-oliva);     --p-soft: var(--c-oliva-soft); }
+.p-mostaza   { --p: var(--c-mostaza);   --p-soft: var(--c-mostaza-soft); }
+.p-salvia    { --p: var(--c-salvia);    --p-soft: var(--c-salvia-soft); }
+.p-ciruela   { --p: var(--c-ciruela);   --p-soft: var(--c-ciruela-soft); }
+.p-cielo     { --p: var(--c-cielo);     --p-soft: var(--c-cielo-soft); }
+.p-todos     { --p: var(--c-todos);     --p-soft: var(--c-todos-soft); }
