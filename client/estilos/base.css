@@ -63,6 +63,7 @@ textarea.entrada { height: 180px; padding: 18px 22px; resize: none; line-height:
 .campo { display: flex; flex-direction: column; min-width: 0; }
 .campo .pista { margin-top: 8px; }
 .fila-horas { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; color: var(--ink-muted); }
+.fila-horas .entrada { flex: 1; min-width: 0; padding: 0 14px; font-size: 24px; }
 
 /* modales */
 .velo { position: absolute; inset: 0; background: var(--scrim); z-index: 20; display: grid; place-items: center; }

@@ -38,7 +38,8 @@
 .dia.hoy .dn { color: var(--terra); }
 .dia.hoy .num { background: var(--terra); color: var(--on-accent); border-radius: 999px; min-width: 50px; height: 50px; display: inline-grid; place-items: center; font-size: 26px; }
 .dia.pasado { opacity: .6; }
-.ev { border-radius: var(--radius-sm); padding: 10px 12px; background: var(--p-soft); display: grid; gap: 2px; flex: none; }
+.ev { border-radius: var(--radius-sm); padding: 10px 12px; background: var(--p-soft); display: grid; gap: 2px; flex: none; width: 100%; }
+.ev > span { display: block; }
 .ev .tm { font-size: 17px; font-weight: 700; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
 .ev .tm i { width: 12px; height: 12px; border-radius: 50%; background: var(--p); display: inline-block; }
 .ev .ti { font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
@@ -159,3 +160,62 @@
 .mov .tx { flex: 1; }
 .mov .mas { color: var(--olive); font-weight: 800; }
 .mov .menos { color: var(--terra); font-weight: 800; }
+
+/* ───────── Encabezado extra ───────── */
+.btn.redondo.boton-ajustes { font-size: 28px; color: var(--ink-muted); }
+.seg { display: flex; background: var(--card-2); border-radius: 999px; padding: 5px; }
+.seg button { min-height: 54px; padding: 0 22px; border-radius: 999px; font-size: 20px; font-weight: 800; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.pagina-cab .seg { background: var(--card); box-shadow: var(--shadow); }
+.pagina-cab .seg button[aria-pressed="true"] { background: var(--terra); color: var(--on-accent); }
+.sello { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--card-2); font-size: 17px; font-weight: 800; color: var(--ink-2); }
+.sello.alerta { background: var(--terra-soft); color: var(--ink); }
+.ev.tipo-viaje { background: var(--c-cielo-soft); }
+
+/* ───────── Calendario mes ───────── */
+.mes { position: absolute; left: 32px; right: 32px; top: 148px; bottom: 32px; display: grid; grid-template-columns: 1fr 470px; gap: 24px; }
+.grilla-mes { display: grid; }
+.mes-cab, .mes-fila { display: grid; grid-template-columns: repeat(7, 1fr); min-height: 0; }
+.mes-cab div { display: grid; place-items: center; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); border-bottom: 2px solid var(--line); }
+.celda { border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; }
+.mes-fila .celda:last-child { border-right: 0; }
+.mes-fila:last-child .celda { border-bottom: 0; }
+.celda .n { font-size: 22px; font-weight: 800; height: 40px; display: flex; align-items: center; flex: none; }
+.celda.fuera { background: var(--card-2); }
+.celda.fuera .n { color: var(--ink-muted); font-weight: 700; }
+.celda.hoy .n span { background: var(--terra); color: var(--on-accent); border-radius: 999px; min-width: 40px; height: 40px; display: inline-grid; place-items: center; }
+.celda.elegida { box-shadow: inset 0 0 0 3px var(--terra); }
+.mev { font-size: 17px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--p-soft); flex: none; }
+.mev.tipo-cumple { background: var(--sand); }
+.mev.tipo-feriado { background: transparent; border: 2px dashed var(--line); padding: 1px 6px; }
+.mev.tipo-viaje { background: var(--c-cielo-soft); }
+.mmas { font-size: 16px; font-weight: 800; color: var(--ink-muted); padding-left: 6px; }
+.agenda { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.agenda h2 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+.agenda h2::first-letter { text-transform: uppercase; }
+.agenda h2 small { display: block; font-size: 18px; color: var(--ink-muted); font-weight: 700; }
+.agenda-lista { display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; flex: 1; }
+.aev { display: flex; gap: 14px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--p-soft); align-items: center; width: 100%; flex: none; }
+.aev.tipo-cumple { background: var(--sand); }
+.aev.tipo-feriado { background: transparent; border: 2px dashed var(--line); }
+.aev.tipo-viaje { background: var(--c-cielo-soft); }
+.aev .tm { font-size: 18px; font-weight: 800; color: var(--ink-2); width: 96px; flex: none; }
+.aev b { font-size: 22px; font-weight: 800; display: block; line-height: 1.2; }
+.aev span span { font-size: 17px; color: var(--ink-muted); font-weight: 700; }
+.leyenda { display: flex; gap: 18px; flex-wrap: wrap; font-size: 18px; font-weight: 700; color: var(--ink-2); }
+.leyenda i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -2px; background: var(--p); }
+.leyenda i.cumple { background: var(--sand); }
+
+/* ───────── Ajustes ───────── */
+.ajustes { position: absolute; left: 32px; right: 32px; top: 148px; bottom: 32px; display: grid; grid-template-columns: 1100px; justify-content: center; align-content: start; }
+.pasos { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; font-size: 22px; }
+.pegar { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.pegar .fila-horas { width: 100%; }
+.pegar .entrada { font-size: 20px; }
+.lista-calendarios { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.fila-cal { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 22px; border-radius: 18px; background: var(--card-2); font-size: 22px; font-weight: 800; }
+.fila-cal i { width: 20px; height: 20px; border-radius: 50%; background: var(--c-todos); }
+code { font-size: .9em; background: var(--card-2); padding: 2px 8px; border-radius: 8px; }
+.texto-grande { font-size: 24px; font-weight: 700; }
+.btn.peligro { background: var(--danger); color: var(--on-accent); }
+.resumen.peligro { color: var(--danger); }

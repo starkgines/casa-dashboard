@@ -5,7 +5,10 @@ import {
   ErrorCasa, tareasDelDia, listarTareas, crearTarea, editarTarea, archivarTarea, marcar, desmarcar,
   saldo, reservado, movimientos, pedirCanje, decidirCanje, racha, type NuevaTarea,
 } from './modulos/tareas.ts';
-import { eventosEntre, cuentasRegresivas, crearEvento, editarEvento, borrarEvento, type NuevoEvento } from './modulos/eventos.ts';
+import {
+  eventosEntre, cuentasRegresivas, validarEvento, crearEventoLocal, editarEventoLocal, borrarEventoLocal, obtenerEvento, type NuevoEvento,
+} from './modulos/eventos.ts';
+import * as google from './modulos/google.ts';
 import { obtenerClima } from './modulos/clima.ts';
 import {
   listarCompras, agregarCompra, marcarCompra, borrarCompra, cenasEntre, guardarCena, ultimaNota, dejarNota, SECCIONES,
@@ -73,9 +76,52 @@ ruta('GET', '/api/eventos', ({ db, url }) => {
   const hasta = url.searchParams.get('hasta') ? diaDe(url, 'hasta') : sumarDias(desde, 41);
   return { eventos: eventosEntre(db, desde, hasta) };
 });
-ruta('POST', '/api/eventos', async ({ db, cuerpo }) => ({ id: crearEvento(db, (await cuerpo()) as NuevoEvento) }));
-ruta('PUT', '/api/eventos/:id', async ({ db, params, cuerpo }) => (editarEvento(db, params.id!, (await cuerpo()) as NuevoEvento), { ok: true }));
-ruta('DELETE', '/api/eventos/:id', ({ db, params }) => (borrarEvento(db, params.id!), { ok: true }));
+ruta('POST', '/api/eventos', async ({ db, cuerpo }) => {
+  const v = validarEvento(db, (await cuerpo()) as NuevoEvento);
+  if (google.activo(db)) {
+    await google.crearEnGoogle(db, v, hoy());
+    return { ok: true, google: true };
+  }
+  return { id: crearEventoLocal(db, v), google: false };
+});
+ruta('PUT', '/api/eventos/:id', async ({ db, params, cuerpo }) => {
+  const ev = obtenerEvento(db, params.id!);
+  if (!ev) throw new ErrorCasa('El evento no existe', 404);
+  const v = validarEvento(db, (await cuerpo()) as NuevoEvento);
+  if (ev.origen === 'google') {
+    if (!google.activo(db)) throw new ErrorCasa('Google Calendar no está conectado', 409);
+    if (ev.serie_id && (v.dia !== ev.dia || v.hora !== ev.hora || v.hora_fin !== ev.hora_fin || v.dia_fin !== ev.dia_fin)) {
+      throw new ErrorCasa('Es un evento que se repite: cambiá la fecha u hora desde Google Calendar');
+    }
+    await google.editarEnGoogle(db, ev.origen_id!, ev.serie_id, v, hoy());
+  } else editarEventoLocal(db, ev.id, v);
+  return { ok: true };
+});
+ruta('DELETE', '/api/eventos/:id', async ({ db, params }) => {
+  const ev = obtenerEvento(db, params.id!);
+  if (!ev) throw new ErrorCasa('El evento no existe', 404);
+  if (ev.origen === 'google') {
+    if (!google.activo(db)) throw new ErrorCasa('Google Calendar no está conectado', 409);
+    await google.borrarEnGoogle(db, ev.origen_id!, ev.serie_id, hoy());
+  } else borrarEventoLocal(db, ev.id);
+  return { ok: true };
+});
+
+// ── Google Calendar ─────────────────────────────────────────────────────────
+
+ruta('GET', '/api/google', ({ db }) => ({ ...google.estado(db), redireccion: google.redireccion() }));
+ruta('POST', '/api/google/conectar', async () => ({ url: await google.urlAutorizacion() }));
+ruta('POST', '/api/google/codigo', async ({ db, cuerpo }) => {
+  await google.completarAutorizacion(db, String((await cuerpo()).url ?? ''));
+  return { ok: true };
+});
+ruta('GET', '/api/google/calendarios', async ({ db }) => ({ calendarios: await google.listarCalendarios(db) }));
+ruta('POST', '/api/google/calendario', async ({ db, cuerpo }) => {
+  const b = await cuerpo();
+  return { eventos: await google.elegirCalendario(db, String(b.id ?? ''), String(b.nombre ?? ''), hoy()) };
+});
+ruta('POST', '/api/google/sincronizar', async ({ db }) => ({ eventos: await google.sincronizar(db, hoy()) }));
+ruta('POST', '/api/google/desconectar', async ({ db }) => (await google.desconectar(db), { ok: true }));
 
 // ── Tareas ──────────────────────────────────────────────────────────────────
 

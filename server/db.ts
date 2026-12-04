@@ -124,6 +124,11 @@ const MIGRACIONES: string[] = [
     creada TEXT NOT NULL
   );
   `,
+  `
+  ALTER TABLE eventos ADD COLUMN dia_fin TEXT;
+  ALTER TABLE eventos ADD COLUMN serie_id TEXT;
+  CREATE UNIQUE INDEX eventos_origen ON eventos(origen, origen_id) WHERE origen_id IS NOT NULL;
+  `,
 ];
 
 export function abrirBase(ruta = rutaBase()): DB {

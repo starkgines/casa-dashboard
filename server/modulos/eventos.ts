@@ -8,6 +8,7 @@ export type Evento = {
   id: string;
   titulo: string;
   dia: Dia;
+  dia_fin: Dia | null; // eventos de varios días (inclusive)
   hora: string | null;
   hora_fin: string | null;
   quien: string; // id de persona o 'todos'
@@ -15,11 +16,23 @@ export type Evento = {
   anual: boolean;
   cuenta_regresiva: boolean;
   origen: 'local' | 'google' | 'sistema';
+  serie: boolean; // instancia de un evento que se repite (Google)
 };
 
-type Fila = Omit<Evento, 'anual' | 'cuenta_regresiva' | 'origen'> & { anual: number; cuenta_regresiva: number; origen: string };
+type Fila = {
+  id: string; titulo: string; dia: string; dia_fin: string | null; hora: string | null; hora_fin: string | null; quien: string;
+  tipo: string; anual: number; cuenta_regresiva: number; origen: string; origen_id: string | null; serie_id: string | null;
+};
 
-const deFila = (f: Fila): Evento => ({ ...f, anual: !!f.anual, cuenta_regresiva: !!f.cuenta_regresiva, origen: f.origen as Evento['origen'] });
+const deFila = (f: Fila): Evento => ({
+  id: f.id, titulo: f.titulo, dia: f.dia, dia_fin: f.dia_fin, hora: f.hora, hora_fin: f.hora_fin, quien: f.quien,
+  tipo: f.tipo as Tipo, anual: !!f.anual, cuenta_regresiva: !!f.cuenta_regresiva, origen: f.origen as Evento['origen'], serie: !!f.serie_id,
+});
+
+export function obtenerEvento(db: DB, id: string): (Evento & { origen_id: string | null; serie_id: string | null }) | null {
+  const f = db.query<Fila, [string]>('SELECT * FROM eventos WHERE id = ?').get(id);
+  return f ? { ...deFila(f), origen_id: f.origen_id, serie_id: f.serie_id } : null;
+}
 
 // ── Feriados de Paraguay ────────────────────────────────────────────────────
 
@@ -54,8 +67,8 @@ export function feriados(anio: number): Evento[] {
     { dia: sumarDias(p, -2), titulo: 'Viernes Santo', cuenta: false },
   ];
   return [...fijos, ...moviles].map((f) => ({
-    id: `feriado_${f.dia}`, titulo: f.titulo, dia: f.dia, hora: null, hora_fin: null, quien: 'todos',
-    tipo: 'feriado' as const, anual: false, cuenta_regresiva: f.cuenta, origen: 'sistema' as const,
+    id: `feriado_${f.dia}`, titulo: f.titulo, dia: f.dia, dia_fin: null, hora: null, hora_fin: null, quien: 'todos',
+    tipo: 'feriado' as const, anual: false, cuenta_regresiva: f.cuenta, origen: 'sistema' as const, serie: false,
   }));
 }
 
@@ -66,17 +79,17 @@ function cumplesDePersonas(db: DB): Evento[] {
     .query<{ id: string; nombre: string; nacimiento: string }, []>('SELECT id, nombre, nacimiento FROM personas WHERE nacimiento IS NOT NULL')
     .all()
     .map((p) => ({
-      id: `cumple_${p.id}`, titulo: `Cumple de ${p.nombre}`, dia: p.nacimiento, hora: null, hora_fin: null,
-      quien: p.id, tipo: 'cumple' as const, anual: true, cuenta_regresiva: true, origen: 'sistema' as const,
+      id: `cumple_${p.id}`, titulo: `Cumple de ${p.nombre}`, dia: p.nacimiento, dia_fin: null, hora: null, hora_fin: null,
+      quien: p.id, tipo: 'cumple' as const, anual: true, cuenta_regresiva: true, origen: 'sistema' as const, serie: false,
     }));
 }
 
-/** Eventos en [desde, hasta], con los anuales proyectados al año que corresponde. */
+/** Eventos que tocan [desde, hasta], con los anuales proyectados al año que corresponde. */
 export function eventosEntre(db: DB, desde: Dia, hasta: Dia): Evento[] {
   if (!esDia(desde) || !esDia(hasta) || hasta < desde) throw new ErrorCasa('Rango de fechas inválido');
   const unicos = db
-    .query<Fila, [string, string]>('SELECT * FROM eventos WHERE anual = 0 AND dia BETWEEN ? AND ?')
-    .all(desde, hasta)
+    .query<Fila, [string, string]>('SELECT * FROM eventos WHERE anual = 0 AND dia <= ? AND COALESCE(dia_fin, dia) >= ?')
+    .all(hasta, desde)
     .map(deFila);
   const anuales = [...db.query<Fila, []>('SELECT * FROM eventos WHERE anual = 1').all().map(deFila), ...cumplesDePersonas(db)];
   const proyectados: Evento[] = [];
@@ -103,48 +116,62 @@ export function cuentasRegresivas(db: DB, hoyDia: Dia, horizonte = 90, max = 4):
     .slice(0, max);
 }
 
-// ── Escritura ───────────────────────────────────────────────────────────────
+// ── Escritura (eventos locales) ─────────────────────────────────────────────
 
 export type NuevoEvento = {
-  titulo: string; dia: Dia; hora?: string | null; hora_fin?: string | null; quien?: string;
+  titulo: string; dia: Dia; dia_fin?: Dia | null; hora?: string | null; hora_fin?: string | null; quien?: string;
   tipo?: Tipo; anual?: boolean; cuenta_regresiva?: boolean;
 };
+export type EventoValido = Required<Omit<NuevoEvento, 'tipo'>> & { tipo: 'evento' | 'cumple' | 'viaje' };
 
 const RE_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function validar(db: DB, e: NuevoEvento) {
+export function validarEvento(db: DB, e: NuevoEvento): EventoValido {
   const titulo = String(e.titulo ?? '').trim();
   if (!titulo) throw new ErrorCasa('El evento necesita un título');
+  if (titulo.length > 120) throw new ErrorCasa('El título es muy largo');
   if (!esDia(e.dia)) throw new ErrorCasa('Fecha inválida');
+  const dia_fin = e.dia_fin ? String(e.dia_fin) : null;
+  if (dia_fin !== null && (!esDia(dia_fin) || dia_fin < e.dia)) throw new ErrorCasa('La fecha de fin tiene que ser igual o posterior al inicio');
   const hora = e.hora ? String(e.hora) : null;
   const hora_fin = e.hora_fin ? String(e.hora_fin) : null;
   if (hora && !RE_HORA.test(hora)) throw new ErrorCasa('Hora inválida (HH:MM)');
   if (hora_fin && !RE_HORA.test(hora_fin)) throw new ErrorCasa('Hora de fin inválida (HH:MM)');
+  if (!hora && hora_fin) throw new ErrorCasa('Falta la hora de inicio');
+  if (hora && hora_fin && hora_fin <= hora && !dia_fin) throw new ErrorCasa('La hora de fin tiene que ser después del inicio');
   const quien = e.quien || 'todos';
   if (quien !== 'todos' && !db.query('SELECT 1 FROM personas WHERE id = ?').get(quien)) throw new ErrorCasa('Persona desconocida');
   const tipo = e.tipo ?? 'evento';
-  if (!['evento', 'cumple', 'viaje'].includes(tipo)) throw new ErrorCasa('Tipo inválido');
-  return { titulo, dia: e.dia, hora, hora_fin, quien, tipo, anual: e.anual ?? tipo === 'cumple', cuenta_regresiva: e.cuenta_regresiva ?? tipo === 'cumple' };
+  if (tipo !== 'evento' && tipo !== 'cumple' && tipo !== 'viaje') throw new ErrorCasa('Tipo inválido');
+  const anual = e.anual ?? tipo === 'cumple';
+  if (anual && dia_fin && dia_fin !== e.dia) throw new ErrorCasa('Un evento anual no puede durar varios días');
+  return {
+    titulo, dia: e.dia, dia_fin: dia_fin === e.dia ? null : dia_fin, hora, hora_fin, quien, tipo, anual,
+    cuenta_regresiva: e.cuenta_regresiva ?? tipo === 'cumple',
+  } as EventoValido;
 }
 
-export function crearEvento(db: DB, e: NuevoEvento): string {
-  const v = validar(db, e);
+export function crearEventoLocal(db: DB, v: EventoValido): string {
   const id = nuevoId('evento');
   db.query(
-    `INSERT INTO eventos (id, titulo, dia, hora, hora_fin, quien, tipo, anual, cuenta_regresiva, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(id, v.titulo, v.dia, v.hora, v.hora_fin, v.quien, v.tipo, v.anual ? 1 : 0, v.cuenta_regresiva ? 1 : 0, ahoraISO());
+    `INSERT INTO eventos (id, titulo, dia, dia_fin, hora, hora_fin, quien, tipo, anual, cuenta_regresiva, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(id, v.titulo, v.dia, v.dia_fin, v.hora, v.hora_fin, v.quien, v.tipo, v.anual ? 1 : 0, v.cuenta_regresiva ? 1 : 0, ahoraISO());
   return id;
 }
 
-export function editarEvento(db: DB, id: string, e: NuevoEvento): void {
-  const v = validar(db, e);
+export function editarEventoLocal(db: DB, id: string, v: EventoValido): void {
   const r = db
-    .query(`UPDATE eventos SET titulo=?, dia=?, hora=?, hora_fin=?, quien=?, tipo=?, anual=?, cuenta_regresiva=? WHERE id=? AND origen='local'`)
-    .run(v.titulo, v.dia, v.hora, v.hora_fin, v.quien, v.tipo, v.anual ? 1 : 0, v.cuenta_regresiva ? 1 : 0, id);
+    .query(`UPDATE eventos SET titulo=?, dia=?, dia_fin=?, hora=?, hora_fin=?, quien=?, tipo=?, anual=?, cuenta_regresiva=? WHERE id=? AND origen='local'`)
+    .run(v.titulo, v.dia, v.dia_fin, v.hora, v.hora_fin, v.quien, v.tipo, v.anual ? 1 : 0, v.cuenta_regresiva ? 1 : 0, id);
   if (!r.changes) throw new ErrorCasa('El evento no existe o no se puede editar', 404);
 }
 
-export function borrarEvento(db: DB, id: string): void {
+export function borrarEventoLocal(db: DB, id: string): void {
   const r = db.query(`DELETE FROM eventos WHERE id = ? AND origen = 'local'`).run(id);
   if (!r.changes) throw new ErrorCasa('El evento no existe o no se puede borrar', 404);
+}
+
+/** Atajo para pruebas y siembra: valida y guarda localmente. */
+export function crearEvento(db: DB, e: NuevoEvento): string {
+  return crearEventoLocal(db, validarEvento(db, e));
 }

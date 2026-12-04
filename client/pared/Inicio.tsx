@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { api, type Clima, type Inicio as DatosInicio, type Persona, type TareaDelDia } from '../api.ts';
+import { api, ocupa, type Clima, type EstadoGoogle, type Evento, type Inicio as DatosInicio, type Persona, type TareaDelDia } from '../api.ts';
 import { Avatar, Estrella, IconoClima, Ramita, aviso, useDatos } from '../comun.tsx';
 import { cantidadMoneda, diaCorto, faltanTexto, fechaLarga, haceCuanto, hora, nombreMes, numeroDia, rangoSemana, semanaISO, sumar, aFecha } from '../fmt.ts';
-import { EditarCena, ElegirMusica, ElegirPersona, EscribirNota, NuevoEvento } from './ventanas.tsx';
+import { EditarCena, ElegirMusica, ElegirPersona, EscribirNota } from './ventanas.tsx';
+import { FormEvento } from './evento.tsx';
 
-type Ventana = null | 'evento' | 'cena' | 'nota' | 'musica' | { quien: TareaDelDia };
+type Ventana = null | 'evento' | 'cena' | 'nota' | 'musica' | { quien: TareaDelDia } | { evento: Evento };
 
 export function Inicio({ ahora, ir, onMusica }: { ahora: Date; ir: (a: string) => void; onMusica: (m: { nombre: string; src: string }) => void }) {
   const [semana, setSemana] = useState<string | null>(null);
   const { datos, error, recargar } = useDatos<DatosInicio>(`/api/inicio${semana ? `?semana=${semana}` : ''}`, 60_000);
   const { datos: clima } = useDatos<{ clima: Clima | null }>('/api/clima', 15 * 60_000);
+  const { datos: google } = useDatos<EstadoGoogle>('/api/google', 5 * 60_000);
+  const conGoogle = !!(google?.conectado && google.calendario);
   const [ventana, setVentana] = useState<Ventana>(null);
 
   if (!datos) return <div className="cargando">{error ? `No se pudo cargar: ${error}` : 'Cargando…'}</div>;
@@ -51,8 +54,9 @@ export function Inicio({ ahora, ir, onMusica }: { ahora: Date; ir: (a: string) =
     <div className="inicio">
       <Ramita className="esquina-sup" />
       <Ramita className="esquina-inf" />
-      <Encabezado datos={datos} ahora={ahora} clima={clima?.clima ?? null} />
-      <Semana datos={datos} personas={personas} onSemana={setSemana} onNuevo={() => setVentana('evento')} />
+      <Encabezado datos={datos} ahora={ahora} clima={clima?.clima ?? null} onAjustes={() => ir('/pared/ajustes')} />
+      <Semana datos={datos} personas={personas} onSemana={setSemana} onNuevo={() => setVentana('evento')}
+        onEvento={(e) => setVentana({ evento: e })} onMes={() => ir('/pared/calendario')} google={google ?? null} />
       <aside className="columna">
         <TarjetaFoto datos={datos} />
         <TarjetaTareas datos={datos} personas={personas} onTocar={tocarTarea} onVer={() => ir('/pared/tareas')} />
@@ -100,18 +104,21 @@ export function Inicio({ ahora, ir, onMusica }: { ahora: Date; ir: (a: string) =
         </div>
       </aside>
 
-      {ventana === 'evento' && <NuevoEvento personas={datos.personas} dia={datos.hoy} onCerrar={cerrar} onListo={listo} />}
+      {ventana === 'evento' && <FormEvento personas={datos.personas} dia={datos.hoy} google={conGoogle} onCerrar={cerrar} onListo={listo} />}
+      {ventana && typeof ventana === 'object' && 'evento' in ventana && (
+        <FormEvento personas={datos.personas} dia={datos.hoy} evento={ventana.evento} google={conGoogle} onCerrar={cerrar} onListo={listo} />
+      )}
       {ventana === 'cena' && <EditarCena personas={datos.personas} hoy={datos.hoy} cenas={datos.cenas} onCerrar={cerrar} onListo={listo} />}
       {ventana === 'nota' && <EscribirNota personas={datos.personas} onCerrar={cerrar} onListo={listo} />}
       {ventana === 'musica' && <ElegirMusica musica={datos.musica} onCerrar={cerrar} onElegir={(m) => { cerrar(); onMusica(m); }} />}
-      {ventana && typeof ventana === 'object' && (
+      {ventana && typeof ventana === 'object' && 'quien' in ventana && (
         <ElegirPersona personas={datos.personas} titulo={`¿Quién hizo “${ventana.quien.nombre}”?`} onCerrar={cerrar} onElegir={(p) => marcarPor(ventana.quien, p)} />
       )}
     </div>
   );
 }
 
-function Encabezado({ datos, ahora, clima }: { datos: DatosInicio; ahora: Date; clima: Clima | null }) {
+function Encabezado({ datos, ahora, clima, onAjustes }: { datos: DatosInicio; ahora: Date; clima: Clima | null; onAjustes: () => void }) {
   return (
     <header className="encabezado">
       <div className="reloj">
@@ -130,12 +137,14 @@ function Encabezado({ datos, ahora, clima }: { datos: DatosInicio; ahora: Date; 
       <div className="personas">
         {datos.personas.map((p) => <Avatar key={p.id} nombre={p.nombre} color={p.color} />)}
       </div>
+      <button className="btn redondo boton-ajustes" aria-label="Ajustes" onClick={onAjustes}>⚙</button>
     </header>
   );
 }
 
-function Semana({ datos, personas, onSemana, onNuevo }: {
+function Semana({ datos, personas, onSemana, onNuevo, onEvento, onMes, google }: {
   datos: DatosInicio; personas: Map<string, Persona>; onSemana: (s: string | null) => void; onNuevo: () => void;
+  onEvento: (e: Evento) => void; onMes: () => void; google: EstadoGoogle | null;
 }) {
   const dias = Array.from({ length: 7 }, (_, i) => sumar(datos.semana.desde, i));
   const mes = nombreMes(aFecha(sumar(datos.semana.desde, 3)).getMonth());
@@ -150,21 +159,26 @@ function Semana({ datos, personas, onSemana, onNuevo }: {
           <button className="btn suave" onClick={() => onSemana(null)}>Hoy</button>
         ) : null}
         <div className="espacio" />
+        {google?.error && <span className="sello alerta" title={google.error}>Google: revisar ajustes</span>}
+        <div className="seg" role="group" aria-label="Vista">
+          <button aria-pressed="true">Semana</button>
+          <button onClick={onMes}>Mes</button>
+        </div>
         <button className="btn primario" onClick={onNuevo}><span className="mas">+</span> Evento</button>
       </div>
       <div className="semana">
         {dias.map((d) => {
-          const evs = datos.semana.eventos.filter((e) => e.dia === d);
+          const evs = datos.semana.eventos.filter((e) => ocupa(e, d));
           return (
             <div key={d} className={`dia${d === datos.hoy ? ' hoy' : ''}${d < datos.hoy ? ' pasado' : ''}`}>
               <div className="dia-cab"><span className="dn">{diaCorto(d)}</span><span className="num">{numeroDia(d)}</span></div>
               {evs.map((e) => {
                 const p = personas.get(e.quien);
                 return (
-                  <div key={e.id + e.dia} className={`ev p-${p?.color ?? 'todos'} tipo-${e.tipo}${e.hora ? '' : ' todo-el-dia'}`}>
-                    <div className="tm"><i />{e.hora ? `${e.hora}${e.hora_fin ? `–${e.hora_fin}` : ''}` : e.tipo === 'feriado' ? 'Feriado' : 'Todo el día'}</div>
-                    <div className="ti">{e.tipo === 'cumple' ? '🎂 ' : e.tipo === 'viaje' ? '✈️ ' : ''}{e.titulo}</div>
-                  </div>
+                  <button key={e.id + e.dia} className={`ev p-${p?.color ?? 'todos'} tipo-${e.tipo}${e.hora ? '' : ' todo-el-dia'}`} onClick={() => onEvento(e)}>
+                    <span className="tm"><i />{etiquetaHora(e, d)}</span>
+                    <span className="ti">{e.tipo === 'cumple' ? '🎂 ' : e.tipo === 'viaje' ? '✈️ ' : ''}{e.titulo}</span>
+                  </button>
                 );
               })}
             </div>
@@ -239,4 +253,10 @@ function TarjetaTareas({ datos, personas, onTocar, onVer }: {
       )}
     </div>
   );
+}
+
+export function etiquetaHora(e: Evento, d: string): string {
+  if (e.dia_fin && e.dia !== d) return e.dia_fin === d ? 'Último día' : 'Sigue';
+  if (e.hora) return `${e.hora}${e.hora_fin ? `–${e.hora_fin}` : ''}`;
+  return e.tipo === 'feriado' ? 'Feriado' : 'Todo el día';
 }

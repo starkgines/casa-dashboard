@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, type Persona } from '../api.ts';
 import { Avatar, Modal, aviso } from '../comun.tsx';
-import { fechaLarga, nombreDia, sumar } from '../fmt.ts';
+import { sumar } from '../fmt.ts';
 
 // ── ¿Quién la hizo? ─────────────────────────────────────────────────────────
 
@@ -20,107 +20,6 @@ export function ElegirPersona({ personas, titulo, onElegir, onCerrar }: {
         ))}
       </div>
       <button className="btn suave ancho" onClick={onCerrar}>Cancelar</button>
-    </Modal>
-  );
-}
-
-// ── Nuevo evento ────────────────────────────────────────────────────────────
-
-export function NuevoEvento({ personas, dia, onListo, onCerrar }: {
-  personas: Persona[]; dia: string; onListo: () => void; onCerrar: () => void;
-}) {
-  const [titulo, setTitulo] = useState('');
-  const [fecha, setFecha] = useState(dia);
-  const [todoElDia, setTodoElDia] = useState(false);
-  const [horaIni, setHoraIni] = useState('19:00');
-  const [horaFin, setHoraFin] = useState('');
-  const [quien, setQuien] = useState('todos');
-  const [tipo, setTipo] = useState<'evento' | 'cumple' | 'viaje'>('evento');
-  const [cuenta, setCuenta] = useState(false);
-  const [anual, setAnual] = useState(false);
-  const [guardando, setGuardando] = useState(false);
-
-  const elegirTipo = (t: typeof tipo) => {
-    setTipo(t);
-    if (t === 'cumple') {
-      setTodoElDia(true);
-      setAnual(true);
-      setCuenta(true);
-    }
-  };
-
-  const guardar = async () => {
-    setGuardando(true);
-    try {
-      await api.post('/api/eventos', {
-        titulo, dia: fecha, hora: todoElDia ? null : horaIni, hora_fin: todoElDia || !horaFin ? null : horaFin,
-        quien, tipo, anual, cuenta_regresiva: cuenta,
-      });
-      aviso('Evento guardado');
-      onListo();
-    } catch (e) {
-      aviso((e as Error).message);
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  return (
-    <Modal onCerrar={onCerrar} className="hoja-editor">
-      <div className="hoja-cabeza"><h2>Nuevo evento</h2><button className="btn fantasma" onClick={onCerrar}>Cancelar</button></div>
-      <label className="campo">
-        <span className="etiqueta">¿Qué es?</span>
-        <input className="entrada" autoFocus value={titulo} maxLength={80} placeholder={tipo === 'cumple' ? 'Cumple de…' : 'Ej. Control prenatal'} onChange={(e) => setTitulo(e.target.value)} />
-      </label>
-      <div className="dos-columnas">
-        <label className="campo">
-          <span className="etiqueta">Día</span>
-          <input className="entrada" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
-          <span className="pista">{fecha ? fechaLarga(fecha) : ''}</span>
-        </label>
-        <div className="campo">
-          <span className="etiqueta">Hora</span>
-          {todoElDia ? (
-            <div className="entrada falsa">Todo el día</div>
-          ) : (
-            <div className="fila-horas">
-              <input className="entrada" type="time" value={horaIni} onChange={(e) => setHoraIni(e.target.value)} aria-label="Desde" />
-              <span>a</span>
-              <input className="entrada" type="time" value={horaFin} onChange={(e) => setHoraFin(e.target.value)} aria-label="Hasta" />
-            </div>
-          )}
-        </div>
-        <div className="campo">
-          <span className="etiqueta">¿Quién?</span>
-          <div className="chips">
-            {personas.map((p) => (
-              <button key={p.id} className="chip" aria-pressed={quien === p.id} onClick={() => setQuien(p.id)}>
-                <Avatar nombre={p.nombre} color={p.color} className="mini" />{p.nombre}
-              </button>
-            ))}
-            <button className="chip" aria-pressed={quien === 'todos'} onClick={() => setQuien('todos')}>
-              <span className="avatar mini p-todos">{personas.length}</span>Todos
-            </button>
-          </div>
-        </div>
-        <div className="campo">
-          <span className="etiqueta">Tipo</span>
-          <div className="chips">
-            <button className="chip" aria-pressed={tipo === 'evento'} onClick={() => elegirTipo('evento')}>Evento</button>
-            <button className="chip" aria-pressed={tipo === 'cumple'} onClick={() => elegirTipo('cumple')}>🎂 Cumpleaños</button>
-            <button className="chip" aria-pressed={tipo === 'viaje'} onClick={() => elegirTipo('viaje')}>✈️ Viaje</button>
-          </div>
-        </div>
-      </div>
-      <div className="interruptores">
-        <Interruptor activo={cuenta} onCambiar={setCuenta}>Cuenta regresiva en la pantalla</Interruptor>
-        <Interruptor activo={todoElDia} onCambiar={setTodoElDia}>Todo el día</Interruptor>
-        <Interruptor activo={anual} onCambiar={setAnual}>Repetir cada año</Interruptor>
-      </div>
-      <div className="hoja-pie">
-        <span className="resumen">{titulo ? `${titulo} · ${fecha ? nombreDia(fecha) : ''}${todoElDia ? '' : ` ${horaIni}`}` : 'Escribí qué es para guardar'}</span>
-        <button className="btn primario" disabled={!titulo.trim() || !fecha || guardando} onClick={guardar}>Guardar</button>
-      </div>
     </Modal>
   );
 }

@@ -22,6 +22,9 @@ de NetworkChuck y en el Skylight Calendar.
   - Tablero de tareas, racha de días completos y resumen semanal.
   - Tienda de premios: se canjea con Estrellitas y lo **aprueba la otra persona**.
   - Cena de hoy/mañana, nota pegada y música de YouTube en el mismo equipo.
+  - Calendario por mes con agenda del día; editar y borrar eventos; viajes de
+    varios días.
+  - **Google Calendar** en ambos sentidos (opcional): ver [docs/GOOGLE.md](docs/GOOGLE.md).
   - Modo noche automático (21:00–6:00).
 
 ## Empezar
@@ -57,7 +60,7 @@ Estructura:
 
 ```
 server/        Bun.serve + API JSON + SQLite (bun:sqlite)
-  modulos/     tareas, eventos (calendario/feriados), clima, casa (compras, cena, notas)
+  modulos/     tareas, eventos (calendario/feriados), google, clima, casa (compras, cena, notas)
 client/        React 19, sin framework de rutas
   pared/       pantallas de la pared
   estilos/     tokens.css (paleta y temas), base.css, pared.css

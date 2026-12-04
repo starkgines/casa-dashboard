@@ -3,6 +3,8 @@ import { abrirBase } from './db.ts';
 import { sembrar } from './seed.ts';
 import { atenderApi } from './api.ts';
 import { esIpLocal } from './red.ts';
+import * as google from './modulos/google.ts';
+import { hoy } from './lib/fechas.ts';
 
 const db = abrirBase();
 sembrar(db);
@@ -26,9 +28,23 @@ const servidor = Bun.serve({
     const ip = server.requestIP(req)?.address ?? '';
     if (!PERMITIR_EXTERNOS && !esIpLocal(ip)) return new Response('Solo red local', { status: 403 });
     const url = new URL(req.url);
+    if (url.pathname === '/api/google/volver') {
+      // Google vuelve acá si la autorización se hizo en esta misma máquina.
+      try {
+        await google.completarAutorizacion(db, req.url);
+        return new Response(null, { status: 302, headers: { location: '/pared/ajustes?google=ok' } });
+      } catch (e) {
+        return new Response(null, { status: 302, headers: { location: `/pared/ajustes?google=error&msj=${encodeURIComponent((e as Error).message)}` } });
+      }
+    }
     if (url.pathname.startsWith('/api/')) return atenderApi(req, db);
     return new Response('No encontrado', { status: 404 });
   },
 });
 
 console.log(`Casa Dashboard escuchando en http://${HOST}:${servidor.port}  (pared: /pared · celular: /celular)`);
+
+// Sincronización periódica con Google Calendar (si está conectado).
+const sincronizar = () => google.sincronizar(db, hoy()).catch((e) => console.warn('[google]', (e as Error).message));
+sincronizar();
+setInterval(sincronizar, 5 * 60_000);

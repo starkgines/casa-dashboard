@@ -31,6 +31,16 @@ export function horaLocal(ahora: Date = new Date(), zona = ZONA): number {
   return Number(h);
 }
 
+/** Instante ISO (con zona) → día y hora HH:MM en la zona de la casa. */
+export function partesLocales(iso: string, zona = ZONA): { dia: Dia; hora: string } {
+  const f = new Date(iso);
+  const p = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(f);
+  const v = (t: string) => p.find((x) => x.type === t)!.value;
+  return { dia: `${v('year')}-${v('month')}-${v('day')}`, hora: `${v('hour')}:${v('minute')}` };
+}
+
 function aUTC(d: Dia): Date {
   const [a, m, dd] = d.split('-').map(Number) as [number, number, number];
   return new Date(Date.UTC(a, m - 1, dd));

@@ -5,9 +5,16 @@ export type TareaDelDia = {
   estrellitas: number; asignado: string | null; turno: boolean; hecha: { persona: string; cuando: string } | null;
 };
 export type Evento = {
-  id: string; titulo: string; dia: string; hora: string | null; hora_fin: string | null; quien: string;
-  tipo: 'evento' | 'cumple' | 'viaje' | 'feriado'; anual: boolean; cuenta_regresiva: boolean; origen: string;
+  id: string; titulo: string; dia: string; dia_fin: string | null; hora: string | null; hora_fin: string | null; quien: string;
+  tipo: 'evento' | 'cumple' | 'viaje' | 'feriado'; anual: boolean; cuenta_regresiva: boolean;
+  origen: 'local' | 'google' | 'sistema'; serie: boolean;
 };
+export type EstadoGoogle = {
+  configurado: boolean; conectado: boolean; cuenta: string | null; calendario: { id: string; nombre: string } | null;
+  ultimaSincronizacion: string | null; error: string | null; redireccion: string;
+};
+/** ¿El evento ocupa ese día? (contempla eventos de varios días) */
+export const ocupa = (e: Evento, dia: string) => e.dia <= dia && (e.dia_fin ?? e.dia) >= dia;
 export type Cuenta = { titulo: string; dia: string; faltan: number; tipo: Evento['tipo']; quien: string };
 export type Inicio = {
   casa: string; moneda: string; diario: string; hoy: string; hora: number;

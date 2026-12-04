@@ -8,6 +8,9 @@ import { Avisos, Escenario, useAhora, useDatos, useRuta, useTemaAutomatico } fro
 import { Inicio } from './pared/Inicio.tsx';
 import { Tareas } from './pared/Tareas.tsx';
 import { Premios } from './pared/Premios.tsx';
+import { Calendario } from './pared/Calendario.tsx';
+import { Ajustes } from './pared/Ajustes.tsx';
+import { deFecha } from './fmt.ts';
 
 function Reproductor({ musica, onCerrar }: { musica: { nombre: string; src: string }; onCerrar: () => void }) {
   const [chico, setChico] = useState(false);
@@ -39,6 +42,8 @@ function App() {
   let pagina;
   if (ruta.startsWith('/pared/tareas')) pagina = <Tareas ir={ir} moneda={moneda} />;
   else if (ruta.startsWith('/pared/premios')) pagina = <Premios ir={ir} moneda={moneda} />;
+  else if (ruta.startsWith('/pared/calendario')) pagina = <Calendario ir={ir} hoy={deFecha(ahora)} />;
+  else if (ruta.startsWith('/pared/ajustes')) pagina = <Ajustes ir={ir} />;
   else pagina = <Inicio ahora={ahora} ir={ir} onMusica={setMusica} />;
 
   return (

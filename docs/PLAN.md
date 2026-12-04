@@ -26,8 +26,9 @@ Fases
     semana, cuentas regresivas, tareas, cena, nota, música), tablero de
     tareas, nueva tarea, premios y canjes, nuevo evento, feriados PY, modo
     noche, pruebas.
- 2. Calendario: vista mes, editar/borrar eventos, sincronización con Google
-    Calendar (requiere crear credenciales OAuth en Google Cloud).
+ 2. [hecho] Calendario: vista mes con agenda del día, editar/borrar eventos,
+    eventos de varios días (viajes), sincronización con Google Calendar en
+    ambos sentidos (OAuth + PKCE, cada 5 min). Guía: docs/GOOGLE.md.
  3. Compras y menú semanal (pantalla completa) + versión celular
     (/celular: mis tareas, agenda, compras, nueva tarea).
  4. Fotos: sincronizar álbum compartido de Google Photos a var/fotos;
