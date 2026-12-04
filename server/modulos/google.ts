@@ -10,10 +10,10 @@
  * Secretos: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET en .env; el refresh token
  * vive en la base local (var/, fuera de git).
  */
-import { type DB, nuevoId, ahoraISO } from '../db.ts';
+import { type DB, ahoraISO } from '../db.ts';
 import { ZONA, partesLocales, sumarDias, type Dia } from '../lib/fechas.ts';
 import { ErrorCasa } from './tareas.ts';
-import type { EventoValido } from './eventos.ts';
+import { aplicarExternos, type EventoValido, type FilaExterna } from './eventos.ts';
 
 const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN = 'https://oauth2.googleapis.com/token';
@@ -228,10 +228,7 @@ export type EventoGoogle = {
   extendedProperties?: { private?: Record<string, string> };
 };
 
-type FilaGoogle = {
-  titulo: string; dia: Dia; dia_fin: Dia | null; hora: string | null; hora_fin: string | null;
-  quien: string; tipo: 'evento' | 'cumple' | 'viaje'; cuenta_regresiva: boolean; origen_id: string; serie_id: string | null;
-};
+type FilaGoogle = FilaExterna;
 
 export function desdeGoogle(e: EventoGoogle, personas: Set<string>): FilaGoogle | null {
   if (e.status === 'cancelled' || !e.start) return null;
@@ -328,23 +325,7 @@ export function sincronizar(db: DB, hoyDia: Dia): Promise<number> {
 }
 
 export function aplicar(db: DB, filas: FilaGoogle[]): void {
-  db.transaction(() => {
-    const vistos = new Set<string>();
-    const up = db.query(
-      `INSERT INTO eventos (id, titulo, dia, dia_fin, hora, hora_fin, quien, tipo, anual, cuenta_regresiva, origen, origen_id, serie_id, creado)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'google', ?, ?, ?)
-       ON CONFLICT(origen, origen_id) WHERE origen_id IS NOT NULL DO UPDATE SET
-         titulo = excluded.titulo, dia = excluded.dia, dia_fin = excluded.dia_fin, hora = excluded.hora, hora_fin = excluded.hora_fin,
-         quien = excluded.quien, tipo = excluded.tipo, cuenta_regresiva = excluded.cuenta_regresiva, serie_id = excluded.serie_id`,
-    );
-    for (const f of filas) {
-      vistos.add(f.origen_id);
-      up.run(nuevoId('evento'), f.titulo, f.dia, f.dia_fin, f.hora, f.hora_fin, f.quien, f.tipo, f.cuenta_regresiva ? 1 : 0, f.origen_id, f.serie_id, ahoraISO());
-    }
-    const existentes = db.query<{ origen_id: string }, []>(`SELECT origen_id FROM eventos WHERE origen = 'google'`).all();
-    const borrar = db.query(`DELETE FROM eventos WHERE origen = 'google' AND origen_id = ?`);
-    for (const { origen_id } of existentes) if (!vistos.has(origen_id)) borrar.run(origen_id);
-  })();
+  aplicarExternos(db, 'google', filas);
 }
 
 // ── escritura ───────────────────────────────────────────────────────────────

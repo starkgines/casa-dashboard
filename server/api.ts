@@ -9,6 +9,7 @@ import {
   eventosEntre, cuentasRegresivas, validarEvento, crearEventoLocal, editarEventoLocal, borrarEventoLocal, obtenerEvento, type NuevoEvento,
 } from './modulos/eventos.ts';
 import * as google from './modulos/google.ts';
+import * as ical from './modulos/ical.ts';
 import { obtenerClima } from './modulos/clima.ts';
 import {
   listarCompras, agregarCompra, marcarCompra, borrarCompra, cenasEntre, guardarCena, ultimaNota, dejarNota, SECCIONES,
@@ -94,6 +95,8 @@ ruta('PUT', '/api/eventos/:id', async ({ db, params, cuerpo }) => {
       throw new ErrorCasa('Es un evento que se repite: cambiá la fecha u hora desde Google Calendar');
     }
     await google.editarEnGoogle(db, ev.origen_id!, ev.serie_id, v, hoy());
+  } else if (ev.origen === 'ical') {
+    throw new ErrorCasa('Este evento viene de Google Calendar: se cambia desde Google Calendar', 409);
   } else editarEventoLocal(db, ev.id, v);
   return { ok: true };
 });
@@ -103,6 +106,8 @@ ruta('DELETE', '/api/eventos/:id', async ({ db, params }) => {
   if (ev.origen === 'google') {
     if (!google.activo(db)) throw new ErrorCasa('Google Calendar no está conectado', 409);
     await google.borrarEnGoogle(db, ev.origen_id!, ev.serie_id, hoy());
+  } else if (ev.origen === 'ical') {
+    throw new ErrorCasa('Este evento viene de Google Calendar: se borra desde Google Calendar', 409);
   } else borrarEventoLocal(db, ev.id);
   return { ok: true };
 });
@@ -122,6 +127,13 @@ ruta('POST', '/api/google/calendario', async ({ db, cuerpo }) => {
 });
 ruta('POST', '/api/google/sincronizar', async ({ db }) => ({ eventos: await google.sincronizar(db, hoy()) }));
 ruta('POST', '/api/google/desconectar', async ({ db }) => (await google.desconectar(db), { ok: true }));
+
+// ── Calendario por dirección iCal (solo lectura) ────────────────────────────
+
+ruta('GET', '/api/ical', ({ db }) => ical.estado(db));
+ruta('POST', '/api/ical', async ({ db, cuerpo }) => ical.conectar(db, String((await cuerpo()).url ?? ''), hoy()));
+ruta('POST', '/api/ical/sincronizar', async ({ db }) => ({ eventos: await ical.sincronizar(db, hoy()) }));
+ruta('POST', '/api/ical/desconectar', ({ db }) => (ical.desconectar(db), { ok: true }));
 
 // ── Tareas ──────────────────────────────────────────────────────────────────
 

@@ -24,7 +24,8 @@ de NetworkChuck y en el Skylight Calendar.
   - Cena de hoy/mañana, nota pegada y música de YouTube en el mismo equipo.
   - Calendario por mes con agenda del día; editar y borrar eventos; viajes de
     varios días.
-  - **Google Calendar** en ambos sentidos (opcional): ver [docs/GOOGLE.md](docs/GOOGLE.md).
+  - **Google Calendar**: por dirección secreta iCal (solo lectura, sin Google Cloud)
+    o conexión completa OAuth (avanzado). Ver [docs/GOOGLE.md](docs/GOOGLE.md).
   - Modo noche automático (21:00–6:00).
 
 ## Empezar

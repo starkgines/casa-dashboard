@@ -10,7 +10,7 @@ type Tipo = 'evento' | 'cumple' | 'viaje';
 export function FormEvento({ personas, dia, evento, google, onListo, onCerrar }: {
   personas: Persona[]; dia: string; evento?: Evento; google: boolean; onListo: () => void; onCerrar: () => void;
 }) {
-  if (evento && evento.origen === 'sistema') return <VerEvento evento={evento} personas={personas} onCerrar={onCerrar} />;
+  if (evento && (evento.origen === 'sistema' || evento.origen === 'ical')) return <VerEvento evento={evento} personas={personas} onCerrar={onCerrar} />;
   return <Formulario personas={personas} dia={dia} evento={evento} google={google} onListo={onListo} onCerrar={onCerrar} />;
 }
 
@@ -178,8 +178,12 @@ function VerEvento({ evento, personas, onCerrar }: { evento: Evento; personas: P
     <Modal onCerrar={onCerrar} className="hoja-media">
       <div className="hoja-cabeza"><h2>{evento.tipo === 'cumple' ? '🎂 ' : ''}{evento.titulo}</h2></div>
       <p className="texto-grande">{fechaLarga(evento.dia)}</p>
+      {evento.hora && <p className="texto-grande">{evento.hora}{evento.hora_fin ? ` a ${evento.hora_fin}` : ''}</p>}
+      {evento.dia_fin && <p className="texto-grande">Hasta el {fechaLarga(evento.dia_fin)}</p>}
       <p className="pista">
-        {evento.tipo === 'feriado'
+        {evento.origen === 'ical'
+          ? 'Viene de Google Calendar. Para cambiarlo o borrarlo, hacelo en Google Calendar (en el celular o la compu); acá se actualiza en unos minutos.'
+          : evento.tipo === 'feriado'
           ? 'Feriado nacional de Paraguay.'
           : `Sale de la fecha de nacimiento de ${p?.nombre ?? 'la familia'}. Se cambia en data/familia.local.json.`}
       </p>

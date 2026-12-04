@@ -4,6 +4,7 @@ import { sembrar } from './seed.ts';
 import { atenderApi } from './api.ts';
 import { esIpLocal } from './red.ts';
 import * as google from './modulos/google.ts';
+import * as ical from './modulos/ical.ts';
 import { hoy } from './lib/fechas.ts';
 
 const db = abrirBase();
@@ -44,7 +45,10 @@ const servidor = Bun.serve({
 
 console.log(`Casa Dashboard escuchando en http://${HOST}:${servidor.port}  (pared: /pared · celular: /celular)`);
 
-// Sincronización periódica con Google Calendar (si está conectado).
-const sincronizar = () => google.sincronizar(db, hoy()).catch((e) => console.warn('[google]', (e as Error).message));
+// Sincronización periódica de calendarios externos (si están conectados).
+const sincronizar = () => {
+  google.sincronizar(db, hoy()).catch((e) => console.warn('[google]', (e as Error).message));
+  ical.sincronizar(db, hoy()).catch((e) => console.warn('[ical]', (e as Error).message));
+};
 sincronizar();
 setInterval(sincronizar, 5 * 60_000);

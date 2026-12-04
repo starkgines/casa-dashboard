@@ -29,6 +29,9 @@ Fases
  2. [hecho] Calendario: vista mes con agenda del día, editar/borrar eventos,
     eventos de varios días (viajes), sincronización con Google Calendar en
     ambos sentidos (OAuth + PKCE, cada 5 min). Guía: docs/GOOGLE.md.
+    Elegido por la familia: dirección secreta iCal (solo lectura, no vence),
+    porque publicar la app OAuth exige verificación de Google y en modo
+    prueba el permiso vence cada 7 días. OAuth queda como opción avanzada.
  3. Compras y menú semanal (pantalla completa) + versión celular
     (/celular: mis tareas, agenda, compras, nueva tarea).
  4. Fotos: sincronizar álbum compartido de Google Photos a var/fotos;

@@ -207,7 +207,7 @@
 .leyenda i.cumple { background: var(--sand); }
 
 /* ───────── Ajustes ───────── */
-.ajustes { position: absolute; left: 32px; right: 32px; top: 148px; bottom: 32px; display: grid; grid-template-columns: 1100px; justify-content: center; align-content: start; }
+.ajustes { position: absolute; left: 32px; right: 32px; top: 148px; bottom: 32px; display: grid; grid-template-columns: 1100px; justify-content: center; align-content: start; gap: 24px; overflow: auto; }
 .pasos { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; font-size: 22px; }
 .pegar { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .pegar .fila-horas { width: 100%; }
@@ -219,3 +219,10 @@ code { font-size: .9em; background: var(--card-2); padding: 2px 8px; border-radi
 .texto-grande { font-size: 24px; font-weight: 700; }
 .btn.peligro { background: var(--danger); color: var(--on-accent); }
 .resumen.peligro { color: var(--danger); }
+
+.lista-pasos { padding-left: 32px; display: grid; gap: 8px; font-size: 22px; color: var(--ink-2); }
+.plegable { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; font-size: 22px; color: var(--ink-muted); }
+.plegable .etiqueta { margin: 0; }
+.ev.origen-ical, .aev.origen-ical { cursor: default; }
+.ancho-total { width: 100%; }
+.ancho-total .entrada { font-size: 20px; }

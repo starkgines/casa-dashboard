@@ -15,7 +15,7 @@ export type Evento = {
   tipo: Tipo;
   anual: boolean;
   cuenta_regresiva: boolean;
-  origen: 'local' | 'google' | 'sistema';
+  origen: 'local' | 'google' | 'ical' | 'sistema';
   serie: boolean; // instancia de un evento que se repite (Google)
 };
 
@@ -174,4 +174,32 @@ export function borrarEventoLocal(db: DB, id: string): void {
 /** Atajo para pruebas y siembra: valida y guarda localmente. */
 export function crearEvento(db: DB, e: NuevoEvento): string {
   return crearEventoLocal(db, validarEvento(db, e));
+}
+
+// ── Eventos de calendarios externos (Google, iCal) ─────────────────────────
+
+export type FilaExterna = {
+  titulo: string; dia: Dia; dia_fin: Dia | null; hora: string | null; hora_fin: string | null;
+  quien: string; tipo: 'evento' | 'cumple' | 'viaje'; cuenta_regresiva: boolean; origen_id: string; serie_id: string | null;
+};
+
+/** Refleja exactamente `filas` como los eventos de ese origen: inserta, actualiza y borra lo que ya no está. */
+export function aplicarExternos(db: DB, origen: 'google' | 'ical', filas: FilaExterna[]): void {
+  db.transaction(() => {
+    const vistos = new Set<string>();
+    const up = db.query(
+      `INSERT INTO eventos (id, titulo, dia, dia_fin, hora, hora_fin, quien, tipo, anual, cuenta_regresiva, origen, origen_id, serie_id, creado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
+       ON CONFLICT(origen, origen_id) WHERE origen_id IS NOT NULL DO UPDATE SET
+         titulo = excluded.titulo, dia = excluded.dia, dia_fin = excluded.dia_fin, hora = excluded.hora, hora_fin = excluded.hora_fin,
+         quien = excluded.quien, tipo = excluded.tipo, cuenta_regresiva = excluded.cuenta_regresiva, serie_id = excluded.serie_id`,
+    );
+    for (const f of filas) {
+      vistos.add(f.origen_id);
+      up.run(nuevoId('evento'), f.titulo, f.dia, f.dia_fin, f.hora, f.hora_fin, f.quien, f.tipo, f.cuenta_regresiva ? 1 : 0, origen, f.origen_id, f.serie_id, ahoraISO());
+    }
+    const existentes = db.query<{ origen_id: string }, [string]>('SELECT origen_id FROM eventos WHERE origen = ?').all(origen);
+    const borrar = db.query('DELETE FROM eventos WHERE origen = ? AND origen_id = ?');
+    for (const { origen_id } of existentes) if (!vistos.has(origen_id)) borrar.run(origen, origen_id);
+  })();
 }

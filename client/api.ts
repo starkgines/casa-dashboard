@@ -7,7 +7,7 @@ export type TareaDelDia = {
 export type Evento = {
   id: string; titulo: string; dia: string; dia_fin: string | null; hora: string | null; hora_fin: string | null; quien: string;
   tipo: 'evento' | 'cumple' | 'viaje' | 'feriado'; anual: boolean; cuenta_regresiva: boolean;
-  origen: 'local' | 'google' | 'sistema'; serie: boolean;
+  origen: 'local' | 'google' | 'ical' | 'sistema'; serie: boolean;
 };
 export type EstadoGoogle = {
   configurado: boolean; conectado: boolean; cuenta: string | null; calendario: { id: string; nombre: string } | null;
@@ -62,3 +62,4 @@ export const api = {
   patch: <T,>(c: string, b: unknown = {}) => pedir<T>('PATCH', c, b),
   del: <T,>(c: string) => pedir<T>('DELETE', c),
 };
+export type EstadoIcal = { conectado: boolean; nombre: string | null; direccion: string | null; ultimaSincronizacion: string | null; error: string | null };
