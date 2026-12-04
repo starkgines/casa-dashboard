@@ -27,6 +27,9 @@ de NetworkChuck y en el Skylight Calendar.
   - **Google Calendar**: por dirección secreta iCal (solo lectura, sin Google Cloud)
     o conexión completa OAuth (avanzado). Ver [docs/GOOGLE.md](docs/GOOGLE.md).
   - Modo noche automático (21:00–6:00).
+  - Compras y menú semanal: ingredientes de la cena pasan a la lista.
+- **Celular** (`/celular`, o `/` desde un teléfono): inicio, agenda, mis
+  tareas, compras/menú y premios. Cada uno elige quién es una vez.
 
 ## Empezar
 

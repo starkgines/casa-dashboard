@@ -61,7 +61,7 @@ export function Inicio({ ahora, ir, onMusica }: { ahora: Date; ir: (a: string) =
         <TarjetaFoto datos={datos} />
         <TarjetaTareas datos={datos} personas={personas} onTocar={tocarTarea} onVer={() => ir('/pared/tareas')} />
         <div className="minis">
-          <button className="tarjeta mini" onClick={() => setVentana('cena')}>
+          <button className="tarjeta mini" onClick={() => ir('/pared/compras')}>
             <h3>Cena de hoy</h3>
             {(() => {
               const hoyC = datos.cenas.find((c) => c.dia === datos.hoy);
@@ -69,7 +69,7 @@ export function Inicio({ ahora, ir, onMusica }: { ahora: Date; ir: (a: string) =
               return (
                 <>
                   <div className="grande">{hoyC?.plato ?? 'Sin planear'}</div>
-                  <div className="sub">{man ? `Mañana: ${man.plato}` : hoyC?.cocina ? `Cocina ${personas.get(hoyC.cocina)?.nombre ?? ''}` : 'Tocá para elegir'}</div>
+                  <div className="sub">{man ? `Mañana: ${man.plato}` : hoyC?.cocina ? `Cocina ${personas.get(hoyC.cocina)?.nombre ?? ''}` : 'Menú y compras ›'}</div>
                 </>
               );
             })()}

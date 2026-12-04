@@ -32,8 +32,10 @@ Fases
     Elegido por la familia: dirección secreta iCal (solo lectura, no vence),
     porque publicar la app OAuth exige verificación de Google y en modo
     prueba el permiso vence cada 7 días. OAuth queda como opción avanzada.
- 3. Compras y menú semanal (pantalla completa) + versión celular
-    (/celular: mis tareas, agenda, compras, nueva tarea).
+ 3. [hecho] Compras y menú semanal en la pared (/pared/compras): lista por
+    sección, cenas de 7 días con ingredientes que pasan a la lista, platos
+    recientes. Versión celular (/celular): elegir persona, inicio, agenda de
+    3 semanas, mis tareas, compras/menú, premios y aprobaciones.
  4. Fotos: sincronizar álbum compartido de Google Photos a var/fotos;
     tarjeta "un día como hoy" y diario de fotos como protector de pantalla.
  5. Inglés: mazos con repetición espaciada (ts-fsrs), tarjeta del día,

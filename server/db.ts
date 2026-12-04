@@ -129,6 +129,9 @@ const MIGRACIONES: string[] = [
   ALTER TABLE eventos ADD COLUMN serie_id TEXT;
   CREATE UNIQUE INDEX eventos_origen ON eventos(origen, origen_id) WHERE origen_id IS NOT NULL;
   `,
+  `
+  ALTER TABLE cenas ADD COLUMN ingredientes TEXT;
+  `,
 ];
 
 export function abrirBase(ruta = rutaBase()): DB {

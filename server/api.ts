@@ -13,6 +13,7 @@ import * as ical from './modulos/ical.ts';
 import { obtenerClima } from './modulos/clima.ts';
 import {
   listarCompras, agregarCompra, marcarCompra, borrarCompra, cenasEntre, guardarCena, ultimaNota, dejarNota, SECCIONES,
+  platosRecientes, ingredientesALista, limpiarComprados,
 } from './modulos/casa.ts';
 
 type Ctx = { req: Request; url: URL; params: Record<string, string>; db: DB; cuerpo: () => Promise<Record<string, unknown>> };
@@ -212,9 +213,12 @@ ruta('GET', '/api/cenas', ({ db, url }) => {
 });
 ruta('PUT', '/api/cenas/:dia', async ({ db, params, cuerpo }) => {
   const b = await cuerpo();
-  guardarCena(db, params.dia!, String(b.plato ?? ''), b.cocina ? String(b.cocina) : null);
+  guardarCena(db, params.dia!, String(b.plato ?? ''), b.cocina ? String(b.cocina) : null, b.ingredientes);
   return { ok: true };
 });
+ruta('GET', '/api/cenas/recientes', ({ db }) => ({ platos: platosRecientes(db) }));
+ruta('POST', '/api/cenas/:dia/a-la-lista', ({ db, params }) => ({ agregados: ingredientesALista(db, params.dia!) }));
+ruta('POST', '/api/compras/limpiar', ({ db }) => ({ borrados: limpiarComprados(db) }));
 ruta('POST', '/api/notas', async ({ db, cuerpo }) => {
   const b = await cuerpo();
   return { id: dejarNota(db, String(b.texto ?? ''), b.autor ? String(b.autor) : null) };

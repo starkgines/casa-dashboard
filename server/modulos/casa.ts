@@ -12,7 +12,7 @@ export function adivinarSeccion(nombre: string): string {
   const reglas: [RegExp, string][] = [
     [/panal|toallita|mamadera|chupete|bebe|formula/, 'Bebé'],
     [/tomate|cebolla|papa|mandioca|banana|manzana|lechuga|zanahoria|locote|naranja|limon|fruta|verdura|ajo|zapallo|batata/, 'Verdulería'],
-    [/carne|pollo|chorizo|milanesa|bife|costilla|cerdo|pescado|molida/, 'Carnicería'],
+    [/carne|pollo|gallina|chorizo|milanesa|bife|costilla|cerdo|pescado|molida|asado|vacio\b|matambre/, 'Carnicería'],
     [/leche|queso|yogur|manteca|crema|huevo/, 'Lácteos'],
     [/pan\b|galleta|chipa|facturas|torta/, 'Panadería'],
     [/detergente|lavandina|jabon|esponja|papel higienico|suavizante|desodorante de ambiente|bolsa de basura/, 'Limpieza'],
@@ -56,13 +56,25 @@ export function borrarCompra(db: DB, id: string): void {
 
 // ── Cenas ───────────────────────────────────────────────────────────────────
 
-export type Cena = { dia: Dia; plato: string; cocina: string | null };
+export type Cena = { dia: Dia; plato: string; cocina: string | null; ingredientes: string[] };
 
-export function cenasEntre(db: DB, desde: Dia, hasta: Dia): Cena[] {
-  return db.query<Cena, [string, string]>('SELECT * FROM cenas WHERE dia BETWEEN ? AND ? ORDER BY dia').all(desde, hasta);
+type FilaCena = { dia: Dia; plato: string; cocina: string | null; ingredientes: string | null };
+const deFilaCena = (f: FilaCena): Cena => ({ ...f, ingredientes: f.ingredientes ? (JSON.parse(f.ingredientes) as string[]) : [] });
+
+export function limpiarIngredientes(entrada: unknown): string[] {
+  const lista = Array.isArray(entrada) ? entrada.map(String) : String(entrada ?? '').split(/[,\n;]/);
+  const vistos = new Set<string>();
+  return lista
+    .map((i) => i.trim().slice(0, 60))
+    .filter((i) => i && !vistos.has(i.toLowerCase()) && (vistos.add(i.toLowerCase()), true))
+    .slice(0, 30);
 }
 
-export function guardarCena(db: DB, dia: Dia, plato: string, cocina: string | null): void {
+export function cenasEntre(db: DB, desde: Dia, hasta: Dia): Cena[] {
+  return db.query<FilaCena, [string, string]>('SELECT * FROM cenas WHERE dia BETWEEN ? AND ? ORDER BY dia').all(desde, hasta).map(deFilaCena);
+}
+
+export function guardarCena(db: DB, dia: Dia, plato: string, cocina: string | null, ingredientes: unknown = []): void {
   if (!esDia(dia)) throw new ErrorCasa('Fecha inválida');
   const p = String(plato ?? '').trim();
   if (!p) {
@@ -70,8 +82,37 @@ export function guardarCena(db: DB, dia: Dia, plato: string, cocina: string | nu
     return;
   }
   if (cocina && !db.query('SELECT 1 FROM personas WHERE id = ?').get(cocina)) throw new ErrorCasa('Persona desconocida');
-  db.query('INSERT INTO cenas (dia, plato, cocina) VALUES (?, ?, ?) ON CONFLICT(dia) DO UPDATE SET plato = excluded.plato, cocina = excluded.cocina')
-    .run(dia, p.slice(0, 80), cocina || null);
+  const ing = limpiarIngredientes(ingredientes);
+  db.query(
+    `INSERT INTO cenas (dia, plato, cocina, ingredientes) VALUES (?, ?, ?, ?)
+     ON CONFLICT(dia) DO UPDATE SET plato = excluded.plato, cocina = excluded.cocina, ingredientes = excluded.ingredientes`,
+  ).run(dia, p.slice(0, 80), cocina || null, ing.length ? JSON.stringify(ing) : null);
+}
+
+/** Platos ya cocinados (el más reciente de cada uno), para elegir rápido. */
+export function platosRecientes(db: DB, limite = 12): { plato: string; ingredientes: string[] }[] {
+  return db
+    .query<FilaCena, [number]>(
+      `SELECT c.* FROM cenas c JOIN (SELECT lower(plato) AS p, MAX(dia) AS d FROM cenas GROUP BY lower(plato)) u
+       ON lower(c.plato) = u.p AND c.dia = u.d ORDER BY c.dia DESC LIMIT ?`,
+    )
+    .all(limite)
+    .map((f) => ({ plato: f.plato, ingredientes: deFilaCena(f).ingredientes }));
+}
+
+/** Pasa los ingredientes de la cena de ese día a la lista de compras. */
+export function ingredientesALista(db: DB, dia: Dia): number {
+  const c = db.query<FilaCena, [string]>('SELECT * FROM cenas WHERE dia = ?').get(dia);
+  if (!c) throw new ErrorCasa('No hay cena planeada ese día', 404);
+  const ing = deFilaCena(c).ingredientes;
+  if (!ing.length) throw new ErrorCasa('Esa cena no tiene ingredientes cargados');
+  const antes = db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM compras WHERE comprado IS NULL').get()!.n;
+  db.transaction(() => ing.forEach((i) => agregarCompra(db, i)))();
+  return db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM compras WHERE comprado IS NULL').get()!.n - antes;
+}
+
+export function limpiarComprados(db: DB): number {
+  return db.query('DELETE FROM compras WHERE comprado IS NOT NULL').run().changes;
 }
 
 // ── Notas ───────────────────────────────────────────────────────────────────

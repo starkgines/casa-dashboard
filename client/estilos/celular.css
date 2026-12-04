@@ -1,0 +1,153 @@
+/* ───────── Versión celular (/celular) ─────────
+   Página normal (sin escenario escalado). Reutiliza componentes de la pared,
+   así que acá se achican medidas y los modales pasan a hojas desde abajo. */
+
+.cel {
+  --tap: 48px;
+  position: fixed; inset: 0; overflow-y: auto; overflow-x: clip; background: var(--ground); color: var(--ink);
+  padding: env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+.cel .cargando { min-height: 60dvh; font-size: 20px; }
+
+.cel-cab { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 14px 18px 10px; background: var(--ground); }
+.cel-cab h1 { flex: 1; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.cel-cab h1 small { display: block; font-size: 15px; font-weight: 700; color: var(--ink-muted); }
+.cel-cab h1 small::first-letter { text-transform: uppercase; }
+.cel-cuerpo { padding: 4px 14px 24px; max-width: 640px; margin: 0 auto; }
+.pila { display: flex; flex-direction: column; gap: 12px; }
+.cel .pista { font-size: 15px; }
+.cel .centrada { text-align: center; }
+.cel .texto-grande { font-size: 20px; }
+.cel .enlace { font-size: 15px; min-height: 36px; }
+.cel .estrella { width: 18px; height: 18px; }
+.cel .avatar { width: 48px; height: 48px; font-size: 20px; }
+.cel .avatar.chico { width: 40px; height: 40px; font-size: 17px; border-width: 2px; }
+.cel .avatar.mini { width: 30px; height: 30px; font-size: 13px; }
+.cel .avatar.grande { width: 84px; height: 84px; font-size: 36px; }
+
+/* barra de pestañas */
+.barra-pestanas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--card); border-top: 2px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.barra-pestanas button { display: grid; place-items: center; align-content: center; gap: 2px; height: 64px; font-size: 12px; font-weight: 800; color: var(--ink-muted); text-align: center; }
+.barra-pestanas span { font-size: 22px; }
+.barra-pestanas [aria-current="page"] { color: var(--terra); }
+
+/* bienvenida */
+.bienvenida { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+.bienvenida .ramita { width: 150px; opacity: .7; }
+.bienvenida h1 { font-size: 30px; font-weight: 800; color: var(--terra); }
+.bienvenida p { font-size: 20px; font-weight: 700; }
+.cel .elegir-persona { flex-wrap: wrap; gap: 14px; }
+.cel .boton-persona { min-width: 130px; font-size: 20px; padding: 16px; }
+
+/* tarjetas */
+.resumen-cel { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.clima-cel { display: flex; align-items: center; gap: 8px; }
+.clima-cel .icono-clima { width: 44px; height: 44px; }
+.clima-cel b { font-size: 30px; font-weight: 800; }
+.clima-cel span { font-size: 13px; font-weight: 700; color: var(--ink-muted); line-height: 1.3; }
+.saldo-cel { display: flex; align-items: center; gap: 6px; }
+.saldo-cel b { font-size: 28px; font-weight: 800; }
+.saldo-cel span { font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+.saldo-cel .estrella { width: 26px; height: 26px; }
+.bloque-cel { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.bloque-cel h2 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center; }
+.nota-cel { background: var(--note); }
+
+.cel .aev { padding: 10px 12px; gap: 10px; }
+.cel .aev .tm { font-size: 14px; width: 70px; }
+.cel .aev b { font-size: 17px; }
+.cel .aev span span { font-size: 13px; }
+.tira-cel { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.tira-cel div { text-align: center; border-radius: 12px; padding: 6px 0; font-weight: 800; font-size: 17px; background: var(--card); }
+.tira-cel small { display: block; font-size: 11px; color: var(--ink-muted); text-transform: uppercase; }
+.tira-cel i { display: block; margin: 3px auto 0; width: 6px; height: 6px; border-radius: 50%; background: var(--terra); }
+.tira-cel .hoy { background: var(--terra); color: var(--on-accent); }
+.tira-cel .hoy small { color: var(--on-accent); }
+.tira-cel .hoy i { background: var(--on-accent); }
+.dia-cel { display: flex; flex-direction: column; gap: 6px; }
+.dia-cel h3, .grupo-cel h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); margin: 6px 4px 0; }
+.dia-cel h3.hoy { color: var(--terra); }
+.grupo-cel { display: flex; flex-direction: column; gap: 6px; }
+
+.cel .fila-tarea { min-height: 58px; padding: 0 12px; gap: 10px; }
+.cel .fila-tarea .chk { width: 32px; height: 32px; font-size: 17px; }
+.cel .fila-tarea .ic { font-size: 22px; width: 28px; }
+.cel .fila-tarea .tx b { font-size: 17px; }
+.cel .fila-tarea .tx span { font-size: 13px; }
+.cel .fila-tarea .pts { font-size: 16px; }
+.cel .todo-hecho { font-size: 17px; padding: 30px 0; }
+.cel .todo-hecho .ramita { width: 90px; }
+
+.fab {
+  position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 6; height: 54px; padding: 0 22px;
+  border-radius: 999px; background: var(--terra); color: var(--on-accent); font-size: 17px; font-weight: 800; box-shadow: var(--shadow-lg);
+}
+
+/* compras */
+.cel .seg.ancho { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); box-shadow: var(--shadow); }
+.cel .seg.ancho button { min-height: 44px; font-size: 16px; text-align: center; }
+.cel .seg.ancho button[aria-pressed="true"] { background: var(--terra); color: var(--on-accent); }
+.cel .fila-agregar { gap: 8px; }
+.cel .fila-agregar .entrada { height: 52px; font-size: 17px; padding: 0 12px; border-radius: 14px; }
+.cel .fila-agregar .entrada.cantidad { width: 76px; }
+.cel .fila-agregar .btn { min-height: 52px; padding: 0 14px; font-size: 16px; }
+.cel .secciones { column-count: 1 !important; }
+.cel .seccion h3 { font-size: 12px; }
+.cel .item-toque { min-height: 50px; font-size: 17px; padding: 0 12px; gap: 10px; }
+.cel .item-toque small { font-size: 13px; }
+.cel .caja { width: 28px; height: 28px; border-radius: 8px; }
+.cel .quitar { width: 44px; height: 50px; font-size: 22px; }
+.cel .plato-toque { grid-template-columns: 74px 1fr; min-height: 60px; padding: 0 12px; gap: 8px; }
+.cel .plato .d { font-size: 12px; }
+.cel .plato .tx b { font-size: 17px; }
+.cel .plato .tx span { font-size: 13px; }
+.cel .pildora-accion { font-size: 13px; min-height: 36px; padding: 6px 10px; }
+
+/* premios */
+.premios-cel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.premio-cel { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.premio-cel .ic { font-size: 34px; }
+.premio-cel b { font-size: 17px; line-height: 1.2; flex: 1; }
+.premio-cel .costo { display: flex; align-items: center; gap: 4px; font-weight: 800; color: var(--star); }
+.premio-cel.bloqueado { opacity: .75; }
+.cel .pendiente { font-size: 16px; padding: 10px; }
+.cel .mov { font-size: 16px; padding: 10px 0; }
+.cel .btn { min-height: 48px; font-size: 17px; padding: 0 18px; }
+.cel .btn.chico { min-height: 40px; font-size: 15px; padding: 0 12px; }
+
+/* modales como hoja desde abajo */
+.cel .velo, .cel ~ .velo { position: fixed; place-items: end center; z-index: 30; }
+.cel .hoja {
+  width: 100%; max-width: 640px; border-radius: 26px 26px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  gap: 16px; max-height: 92dvh; overflow-y: auto;
+}
+.cel .hoja-cabeza h2, .cel .hoja-titulo { font-size: 22px; }
+.cel .dos-columnas { grid-template-columns: 1fr; gap: 16px; }
+.cel .etiqueta { font-size: 13px; margin-bottom: 6px; }
+.cel .entrada { height: 54px; font-size: 18px; border-radius: 14px; padding: 0 14px; }
+.cel textarea.entrada { height: 120px; }
+.cel .fila-horas { font-size: 16px; gap: 8px; }
+.cel .fila-horas .entrada { font-size: 16px; padding: 0 8px; }
+.cel .chips { gap: 8px; }
+.cel .chip { min-height: 44px; padding: 0 14px; font-size: 16px; gap: 6px; }
+.cel .chip.dia { width: 44px; }
+.cel .interruptores { gap: 6px 18px; }
+.cel .interruptor { font-size: 16px; min-height: 44px; gap: 10px; }
+.cel .interruptor i { width: 52px; height: 30px; }
+.cel .interruptor i::after { width: 22px; height: 22px; }
+.cel .interruptor[aria-checked="true"] i::after { transform: translateX(22px); }
+.cel .hoja-pie { flex-wrap: wrap; padding-top: 14px; }
+.cel .hoja-pie .resumen { font-size: 14px; flex-basis: 100%; }
+.cel .hoja-pie .btn.primario { flex: 1; }
+.cel .elegir-icono { width: 54px; height: 54px; font-size: 28px; border-radius: 14px; }
+.cel .iconos button { width: 44px; height: 44px; font-size: 22px; }
+.cel .contador button { width: 48px; height: 48px; font-size: 26px; }
+.cel .contador .v { font-size: 28px; min-width: 80px; }
+.cel .hoja-chica, .cel .hoja-media, .cel .hoja-editor { width: 100%; }
+
+/* avisos fuera del escenario */
+body > #raiz > .aviso, .cel ~ .aviso { position: fixed; bottom: calc(150px + env(safe-area-inset-bottom)); font-size: 16px; padding: 12px 20px; max-width: 90vw; text-align: center; }

@@ -21,7 +21,7 @@ export type Inicio = {
   personas: Persona[];
   semana: { desde: string; hasta: string; eventos: Evento[] };
   tareas: TareaDelDia[];
-  cenas: { dia: string; plato: string; cocina: string | null }[];
+  cenas: Cena[];
   nota: { id: string; texto: string; autor: string | null; creada: string } | null;
   cuentas: Cuenta[];
   musica: { nombre: string; youtube: string }[];
@@ -63,3 +63,5 @@ export const api = {
   del: <T,>(c: string) => pedir<T>('DELETE', c),
 };
 export type EstadoIcal = { conectado: boolean; nombre: string | null; direccion: string | null; ultimaSincronizacion: string | null; error: string | null };
+export type Cena = { dia: string; plato: string; cocina: string | null; ingredientes: string[] };
+export type Compra = { id: string; nombre: string; cantidad: string; seccion: string; comprado: string | null; creado: string };

@@ -6,7 +6,7 @@ import {
   asignadoA, crearTarea, decidirCanje, desmarcar, marcar, ocurrenciasAntes, pedirCanje, racha, saldo, reservado, tareasDelDia, tocaEl,
 } from '../server/modulos/tareas.ts';
 import { cuentasRegresivas, eventosEntre, crearEvento, pascua } from '../server/modulos/eventos.ts';
-import { adivinarSeccion, agregarCompra, listarCompras } from '../server/modulos/casa.ts';
+import { adivinarSeccion, agregarCompra, listarCompras, guardarCena, cenasEntre, platosRecientes, ingredientesALista, marcarCompra, limpiarComprados, limpiarIngredientes } from '../server/modulos/casa.ts';
 import { diaSemana, hoy, lunesDe, proximoAniversario, sumarDias, esDia } from '../server/lib/fechas.ts';
 import { esIpLocal } from '../server/red.ts';
 
@@ -166,6 +166,30 @@ describe('compras', () => {
     const a = agregarCompra(db, 'Leche');
     expect(agregarCompra(db, 'leche')).toBe(a);
     expect(listarCompras(db)).toHaveLength(1);
+  });
+});
+
+describe('cena e ingredientes', () => {
+  test('ingredientes limpios, a la lista sin duplicar, platos recientes', () => {
+    const db = base();
+    expect(limpiarIngredientes('Pollo, gallina ,, fideos;Pollo')).toEqual(['Pollo', 'gallina', 'fideos']);
+    agregarCompra(db, 'fideos');
+    guardarCena(db, '2026-12-04', 'Vori vori', 'ana', 'harina de maíz, queso Paraguay, gallina, fideos');
+    expect(cenasEntre(db, '2026-12-04', '2026-12-04')[0]!.ingredientes).toHaveLength(4);
+    expect(ingredientesALista(db, '2026-12-04')).toBe(3);
+    expect(listarCompras(db).find((c) => c.nombre === 'queso Paraguay')?.seccion).toBe('Lácteos');
+    guardarCena(db, '2026-12-11', 'vori vori', null, []);
+    guardarCena(db, '2026-12-05', 'Asado', null, []);
+    expect(platosRecientes(db).map((p) => p.plato)).toEqual(['vori vori', 'Asado']);
+    expect(() => ingredientesALista(db, '2026-12-05')).toThrow('no tiene ingredientes');
+  });
+  test('limpiar comprados', () => {
+    const db = base();
+    const a = agregarCompra(db, 'Leche');
+    agregarCompra(db, 'Pan');
+    marcarCompra(db, a, true);
+    expect(limpiarComprados(db)).toBe(1);
+    expect(listarCompras(db).map((c) => c.nombre)).toEqual(['Pan']);
   });
 });
 

@@ -226,3 +226,37 @@ code { font-size: .9em; background: var(--card-2); padding: 2px 8px; border-radi
 .ev.origen-ical, .aev.origen-ical { cursor: default; }
 .ancho-total { width: 100%; }
 .ancho-total .entrada { font-size: 20px; }
+
+/* ───────── Compras y menú ───────── */
+.compras-grid { position: absolute; left: 32px; right: 32px; top: 148px; bottom: 32px; display: grid; grid-template-columns: 1fr 720px; gap: 24px; }
+.titulo-bloque { font-size: 28px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: baseline; gap: 12px; }
+.titulo-bloque small { font-size: 18px; color: var(--ink-muted); font-weight: 700; }
+.lista-compras { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.fila-agregar { display: flex; gap: 12px; }
+.fila-agregar .entrada { height: 72px; font-size: 24px; }
+.fila-agregar .entrada.cantidad { width: 150px; flex: none; }
+.secciones { column-gap: 24px; }
+.seccion { break-inside: avoid; margin-bottom: 14px; }
+.seccion h3 { font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-muted); margin: 4px 4px 8px; }
+.item { display: flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); background: var(--card-2); margin-bottom: 8px; }
+.item-toque { flex: 1; display: flex; align-items: center; gap: 14px; min-height: var(--tap); padding: 0 16px; font-size: 22px; font-weight: 700; min-width: 0; }
+.item-toque .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-toque small { font-size: 17px; color: var(--ink-muted); font-weight: 700; }
+.caja { width: 36px; height: 36px; border-radius: 10px; border: 3px solid var(--line); flex: none; display: grid; place-items: center; color: var(--on-accent); font-weight: 800; }
+.item.comprado { opacity: .55; }
+.item.comprado .caja { background: var(--olive); border-color: var(--olive); }
+.item.comprado .nm { text-decoration: line-through; }
+.quitar { width: 56px; height: var(--tap); font-size: 28px; color: var(--ink-muted); text-align: center; }
+.limpiar { align-self: flex-start; }
+.menu-semana { display: flex; flex-direction: column; gap: 10px; }
+.plato { display: flex; align-items: center; gap: 12px; border-radius: var(--radius-sm); background: var(--card-2); padding-right: 14px; }
+.plato-toque { flex: 1; display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 14px; min-height: 80px; padding: 0 16px; min-width: 0; }
+.plato .d { font-size: 18px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .05em; }
+.plato .tx b { display: block; font-size: 23px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plato .tx span { font-size: 17px; font-weight: 700; color: var(--ink-muted); }
+.plato.hoy { background: var(--terra-soft); }
+.plato.hoy .d { color: var(--terra); }
+.plato.vacio .tx b { color: var(--ink-muted); font-weight: 700; font-style: italic; }
+.pildora-accion { font-size: 17px; font-weight: 800; color: var(--terra); padding: 10px 14px; border-radius: 99px; background: var(--card); white-space: nowrap; min-height: 48px; }
+.pildora-accion.fantasma { background: transparent; }
+.recientes .chip { min-height: 52px; font-size: 18px; }
