@@ -42,3 +42,21 @@ Fases
     pronunciación con la voz del navegador.
  6. Pulido: PIN opcional, agregar personas desde la app (bebé), editar
     tareas/premios, respaldo/exportación de la base, servicio systemd.
+
+Estado al 2026-12-04 (para retomar)
+- Hechas las fases 1, 2 y 3. Próxima: fase 4 (fotos del álbum compartido de
+  Google Photos → var/fotos; tarjeta "un día como hoy" y diario de fotos
+  como protector de pantalla).
+- Calendario conectado por dirección secreta iCal (calendario "Familia").
+  La conexión OAuth existe pero no se usa (Google exige verificación).
+- Datos reales solo en la máquina: data/familia.local.json, .env (clima San
+  Lorenzo + credenciales OAuth sin usar), var/casa.sqlite. Nada de eso va a git.
+- Arrancar el servidor (todavía no hay servicio automático, fase 6):
+    cd ~/Projects/casa-dashboard && bun run dev      # desarrollo
+    cd ~/Projects/casa-dashboard && bun run start    # uso diario
+  Pared: http://192.168.100.214:7790/pared · Celular: http://192.168.100.214:7790
+- Verificar antes de cada commit: bun test && bun run check.
+- Pendientes chicos: playlists de YouTube (pasar links), revisar en un iPhone
+  real, posibles feriados duplicados si el calendario de Google los incluye.
+- Pruebas en el navegador: usar una base aparte (CASA_DB=... CASA_PUERTO=7791)
+  para no tocar los datos de la familia.
